@@ -63,6 +63,12 @@ export function ReportsClient({
     router.push(`/reports?mode=${nextMode}&period=${p}`);
   };
 
+  const escapeCsvCell = (value: string | number) => {
+    const raw = String(value);
+    const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+
   const exportCsv = () => {
     const header =
       mode === "shift" ? "Jam (WIT)" : mode === "year" ? "Bulan" : "Tanggal";
@@ -70,7 +76,7 @@ export function ReportsClient({
       [header, "Penjualan", "Pengeluaran", "Laba Bersih", "Transaksi"],
       ...series.map((d) => [d.label, d.sales, d.expenses, d.sales - d.expenses, d.orders]),
     ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
+    const csv = rows.map((r) => r.map(escapeCsvCell).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const a = document.createElement("a");
     a.href = url;

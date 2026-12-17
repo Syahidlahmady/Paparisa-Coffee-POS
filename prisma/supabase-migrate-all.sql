@@ -167,11 +167,8 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- 4. Data Exported from SQLite (prisma/paparisa.db)
--- Users
-INSERT INTO "User" ("id", "name", "email", "passwordHash", "role", "phone", "active", "createdAt") VALUES ('cmx3fd1kr0000ik5vpcb9daos', 'Admin Paparisa', 'admin@paparisa.id', '$2b$10$ishJqMIqGPAhG.wftzDy8.q12W/f0JAE7EQfu1E7nFVTQDHwlx.5u', 'ADMIN', '081234500001', true, '2026-11-30T15:30:28.537Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "email" = EXCLUDED."email", "passwordHash" = EXCLUDED."passwordHash", "role" = EXCLUDED."role", "phone" = EXCLUDED."phone", "active" = EXCLUDED."active";
-INSERT INTO "User" ("id", "name", "email", "passwordHash", "role", "phone", "active", "createdAt") VALUES ('cmx3fd1xg0001ik5v902plba8', 'Rizal Baadilla', 'manager@paparisa.id', '$2b$10$R7GCqrCnmKHera4ie22smugKvX0S/QQVmt815.SY06JAUOpyCa7cW', 'MANAGER', '081234500002', false, '2026-11-30T15:30:28.996Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "email" = EXCLUDED."email", "passwordHash" = EXCLUDED."passwordHash", "role" = EXCLUDED."role", "phone" = EXCLUDED."phone", "active" = EXCLUDED."active";
-INSERT INTO "User" ("id", "name", "email", "passwordHash", "role", "phone", "active", "createdAt") VALUES ('cmx3fd2630002ik5vrkmhztma', 'Nadia Lewerissa', 'kasir@paparisa.id', '$2b$10$9HnNtZQHYuNN0QzGyueVreioFFVC.Aj9p1/kfKIdgh1H4tyWHISuG', 'CASHIER', '081234500003', true, '2026-11-30T15:30:29.308Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "email" = EXCLUDED."email", "passwordHash" = EXCLUDED."passwordHash", "role" = EXCLUDED."role", "phone" = EXCLUDED."phone", "active" = EXCLUDED."active";
-INSERT INTO "User" ("id", "name", "email", "passwordHash", "role", "phone", "active", "createdAt") VALUES ('cmx3fd2iy0003ik5v2qrxtjjc', 'Fikri Kaplale', 'fikri@paparisa.id', '$2b$10$jcnIJ1Ioy8/7ztivCF0t1.nxjr0Z30N3RK8NUHeVwy82TgNMFWtE2', 'BARISTA', '081234500004', false, '2026-11-30T15:30:29.770Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "email" = EXCLUDED."email", "passwordHash" = EXCLUDED."passwordHash", "role" = EXCLUDED."role", "phone" = EXCLUDED."phone", "active" = EXCLUDED."active";
+-- Catatan Keamanan: Data akun & passwordHash sengaja TIDAK disertakan dalam file SQL di repositori Git.
+-- Buat akun admin awal menggunakan `npm run db:seed` di lingkungan terisolasi lalu segera ganti password defaultnya.
 
 -- Categories
 INSERT INTO "Category" ("id", "name", "slug", "icon", "sortOrder", "createdAt") VALUES ('cmx3fd2j10004ik5vl2gbzhuh', 'Coffee', 'coffee', 'Coffee', 1, '2026-11-30T15:30:29.773Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "slug" = EXCLUDED."slug", "icon" = EXCLUDED."icon", "sortOrder" = EXCLUDED."sortOrder";
@@ -202,25 +199,25 @@ INSERT INTO "Product" ("id", "name", "sku", "description", "price", "largePrice"
 INSERT INTO "Product" ("id", "name", "sku", "description", "price", "largePrice", "cost", "image", "categoryId", "stock", "lowStockThreshold", "trackStock", "isAvailable", "hasOptions", "createdAt", "updatedAt") VALUES ('cmx3fd2qh0017ik5vkp2d1rfv', 'Kue Lapis Banda', 'PPR-017', 'Kue lapis rempah khas Banda (musiman).', 18000, NULL, 7000, NULL, 'cmx3fd2l10009ik5vcykya9rr', 0, 10, true, true, false, '2026-11-30T15:30:30.041Z'::timestamptz, '2026-12-01T05:15:28.580Z'::timestamptz) ON CONFLICT ("id") DO UPDATE SET "name" = EXCLUDED."name", "sku" = EXCLUDED."sku", "description" = EXCLUDED."description", "price" = EXCLUDED."price", "largePrice" = EXCLUDED."largePrice", "cost" = EXCLUDED."cost", "image" = EXCLUDED."image", "categoryId" = EXCLUDED."categoryId", "stock" = EXCLUDED."stock", "lowStockThreshold" = EXCLUDED."lowStockThreshold", "trackStock" = EXCLUDED."trackStock", "isAvailable" = EXCLUDED."isAvailable", "hasOptions" = EXCLUDED."hasOptions", "updatedAt" = EXCLUDED."updatedAt";
 
 -- StockMovements
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakd02vxik5v5l6jjnno', 'cmx3fd2lh000bik5vlp4tpawz', 'IN', 25, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakh02vzik5vdrgz81h3', 'cmx3fd2lr000dik5vjk6qg5un', 'IN', 75, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakk02w1ik5vyc50anjg', 'cmx3fd2m2000fik5vysfhf0zj', 'IN', 95, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakq02w3ik5vi2cn0471', 'cmx3fd2m9000hik5vhebrhbif', 'IN', 50, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakv02w5ik5vopq6w4cl', 'cmx3fd2mm000jik5vfx8yn26o', 'IN', 61, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdaky02w7ik5vbu4i9ca8', 'cmx3fd2ms000lik5vzp31lx8j', 'IN', 43, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdal402w9ik5vys2q18up', 'cmx3fd2no000nik5vi6n3ytlv', 'IN', 6, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdal802wbik5v3rjnr6tg', 'cmx3fd2nz000pik5vk66tlctu', 'IN', 118, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalk02wdik5v76g2zmbg', 'cmx3fd2o7000rik5v73iuqrp2', 'IN', 74, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalp02wfik5vdlh39c66', 'cmx3fd2ok000tik5v8ehagyn7', 'IN', 75, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalu02whik5vzo7iy3wq', 'cmx3fd2op000vik5v98v6y7wh', 'IN', 49, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalx02wjik5vm5nnf85m', 'cmx3fd2ox000xik5vozh4ct48', 'IN', 35, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdam902wlik5v4xbsy2mk', 'cmx3fd2p9000zik5vymg1h5mx', 'IN', 103, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdame02wnik5vgc9ggxjv', 'cmx3fd2pk0011ik5vgw2fb22j', 'IN', 111, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdamm02wpik5vfhvmrey0', 'cmx3fd2q20013ik5vzzgcyizf', 'IN', 68, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdams02wrik5vooqrlosu', 'cmx3fd2qd0015ik5v107qcwa3', 'IN', 4, 'Stok awal', 'cmx3fd1kr0000ik5vpcb9daos', '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5prutw0001ikmuyw24aznt', 'cmx3fd2lr000dik5vjk6qg5un', 'ADJUST', 1, 'Ganti menu PPR-261202-0006: Pelanggan ganti menu', 'cmx3fd2630002ik5vrkmhztma', '2026-12-02T05:57:28.147Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5pruu20003ikmu5njai1qx', 'cmx3fd2lh000bik5vlp4tpawz', 'ADJUST', -1, 'Ganti menu PPR-261202-0006: Pelanggan ganti menu', 'cmx3fd2630002ik5vrkmhztma', '2026-12-02T05:57:28.154Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
-INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5psp6t0007ikmuff72m20u', 'cmx3fd2m9000hik5vhebrhbif', 'ADJUST', 1, 'Ganti menu PPR-261202-0004: Pelanggan ganti menu', 'cmx3fd2630002ik5vrkmhztma', '2026-12-02T05:58:07.494Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakd02vxik5v5l6jjnno', 'cmx3fd2lh000bik5vlp4tpawz', 'IN', 25, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakh02vzik5vdrgz81h3', 'cmx3fd2lr000dik5vjk6qg5un', 'IN', 75, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakk02w1ik5vyc50anjg', 'cmx3fd2m2000fik5vysfhf0zj', 'IN', 95, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakq02w3ik5vi2cn0471', 'cmx3fd2m9000hik5vhebrhbif', 'IN', 50, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdakv02w5ik5vopq6w4cl', 'cmx3fd2mm000jik5vfx8yn26o', 'IN', 61, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdaky02w7ik5vbu4i9ca8', 'cmx3fd2ms000lik5vzp31lx8j', 'IN', 43, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdal402w9ik5vys2q18up', 'cmx3fd2no000nik5vi6n3ytlv', 'IN', 6, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdal802wbik5v3rjnr6tg', 'cmx3fd2nz000pik5vk66tlctu', 'IN', 118, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalk02wdik5v76g2zmbg', 'cmx3fd2o7000rik5v73iuqrp2', 'IN', 74, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalp02wfik5vdlh39c66', 'cmx3fd2ok000tik5v8ehagyn7', 'IN', 75, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalu02whik5vzo7iy3wq', 'cmx3fd2op000vik5v98v6y7wh', 'IN', 49, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdalx02wjik5vm5nnf85m', 'cmx3fd2ox000xik5vozh4ct48', 'IN', 35, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdam902wlik5v4xbsy2mk', 'cmx3fd2p9000zik5vymg1h5mx', 'IN', 103, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdame02wnik5vgc9ggxjv', 'cmx3fd2pk0011ik5vgw2fb22j', 'IN', 111, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdamm02wpik5vfhvmrey0', 'cmx3fd2q20013ik5vzzgcyizf', 'IN', 68, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx3fdams02wrik5vooqrlosu', 'cmx3fd2qd0015ik5v107qcwa3', 'IN', 4, 'Stok awal', NULL, '2026-10-31T15:00:00.000Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5prutw0001ikmuyw24aznt', 'cmx3fd2lr000dik5vjk6qg5un', 'ADJUST', 1, 'Ganti menu PPR-261202-0006: Pelanggan ganti menu', NULL, '2026-12-02T05:57:28.147Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5pruu20003ikmu5njai1qx', 'cmx3fd2lh000bik5vlp4tpawz', 'ADJUST', -1, 'Ganti menu PPR-261202-0006: Pelanggan ganti menu', NULL, '2026-12-02T05:57:28.154Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
+INSERT INTO "StockMovement" ("id", "productId", "type", "quantity", "note", "userId", "createdAt") VALUES ('cmx5psp6t0007ikmuff72m20u', 'cmx3fd2m9000hik5vhebrhbif', 'ADJUST', 1, 'Ganti menu PPR-261202-0004: Pelanggan ganti menu', NULL, '2026-12-02T05:58:07.494Z'::timestamptz) ON CONFLICT ("id") DO NOTHING;
 
 -- Settings
 INSERT INTO "Setting" ("key", "value") VALUES ('storeName', 'Paparisa Bandrey') ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value";
@@ -244,7 +241,24 @@ INSERT INTO "Setting" ("key", "value") VALUES ('ewalletNumber', '') ON CONFLICT 
 INSERT INTO "Setting" ("key", "value") VALUES ('openingCashFloat', '500000') ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value";
 INSERT INTO "Setting" ("key", "value") VALUES ('qrisImage', '/uploads/qris-1796140976405.png') ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value";
 
--- 5. Storage Bucket Publik (untuk foto produk & QRIS)
+-- 5. Row Level Security (RLS) & Least-Privilege Grants
+-- Seluruh akses database dilakukan server-side via Prisma; tutup akses langsung PostgREST untuk anon & authenticated.
+ALTER TABLE public."User" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Category" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Product" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Customer" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Order" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."OrderItem" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."StockMovement" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Expense" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."Setting" ENABLE ROW LEVEL SECURITY;
+
+DO $$ BEGIN
+  REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+  REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;
+EXCEPTION WHEN undefined_object OR insufficient_privilege THEN NULL; END $$;
+
+-- 6. Storage Bucket Publik (untuk foto produk & QRIS)
 DO $$ BEGIN
   INSERT INTO storage.buckets (id, name, public) VALUES ('paparisa-media', 'paparisa-media', true) ON CONFLICT (id) DO NOTHING;
 EXCEPTION WHEN undefined_table OR insufficient_privilege THEN NULL; END $$;

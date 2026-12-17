@@ -17,7 +17,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#1b4d33"
       },
-      "usesCleartextTraffic": true,
+      "usesCleartextTraffic": false,
       "permissions": [
         "BLUETOOTH",
         "BLUETOOTH_ADMIN",
@@ -33,7 +33,7 @@
         "expo-build-properties",
         {
           "android": {
-            "usesCleartextTraffic": true
+            "usesCleartextTraffic": false
           }
         }
       ]

@@ -1,4 +1,4 @@
-const CACHE_NAME = "paparisa-pos-v5";
+const CACHE_NAME = "paparisa-pos-v6";
 const SHELL_ROUTES = [
   "/login",
   "/logo-paparisa.png",
@@ -6,6 +6,12 @@ const SHELL_ROUTES = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
+
+// Only cache non-sensitive / offline-POS routes; NEVER cache admin/financial pages
+// (/employees, /reports, /expenses, /settings, /payments, /inventory, /orders, /customers, /dashboard, /profile).
+function isCacheableAppRoute(pathname) {
+  return pathname === "/login" || pathname === "/pos" || pathname === "/menu";
+}
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -33,6 +39,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") {
     self.skipWaiting();
+  } else if (event.data?.type === "CLEAR_CACHE") {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
   }
 });
 
@@ -72,7 +82,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for Next.js App Router soft-navigation RSC payloads, with offline cache fallback
+  // Only cache RSC payloads & navigations for allowed offline routes (/pos, /menu, /login)
+  if (!isCacheableAppRoute(url.pathname)) return;
+
   const isRsc = url.searchParams.has("_rsc") || req.headers.get("RSC") === "1";
   if (isRsc && !req.headers.get("Next-Router-Prefetch")) {
     const cacheKey = `${url.origin}${url.pathname}?__rsc_cache=1`;
@@ -93,7 +105,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for app pages/navigations so online data is fresh, falling back to cached shell offline
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)

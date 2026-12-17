@@ -70,3 +70,5 @@ Thumbs.db
 # Deployment & certificates
 .vercel
 *.pem
+.gemini/
+docs

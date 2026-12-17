@@ -7,18 +7,31 @@ import { MGMT } from "@/lib/nav";
 
 export async function saveCustomerAction(data: { id?: string; name: string; phone: string; email: string; points: number; notes: string }) {
   try {
-    await requireUser();
+    const user = await requireUser();
     const name = data.name.trim();
     if (!name) return { error: "Nama pelanggan wajib diisi." };
-    const payload = {
+    const canEditPoints = MGMT.includes(user.role);
+    const basePayload = {
       name,
       phone: data.phone.trim() || null,
       email: data.email.trim() || null,
-      points: Math.max(0, Math.round(Number(data.points) || 0)),
       notes: data.notes.trim() || null,
     };
-    if (data.id) await prisma.customer.update({ where: { id: data.id }, data: payload });
-    else await prisma.customer.create({ data: payload });
+    if (data.id) {
+      await prisma.customer.update({
+        where: { id: data.id },
+        data: canEditPoints
+          ? { ...basePayload, points: Math.max(0, Math.round(Number(data.points) || 0)) }
+          : basePayload,
+      });
+    } else {
+      await prisma.customer.create({
+        data: {
+          ...basePayload,
+          points: canEditPoints ? Math.max(0, Math.round(Number(data.points) || 0)) : 0,
+        },
+      });
+    }
     revalidatePath("/", "layout");
     return { ok: true as const };
   } catch {

@@ -3,7 +3,9 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { createSession, requireUser } from "@/lib/auth";
+
+const MIN_PASSWORD_LEN = 10;
 
 export async function updateProfileAction(data: { name: string; phone: string }) {
   try {
@@ -21,10 +23,13 @@ export async function updateProfileAction(data: { name: string; phone: string })
 export async function changePasswordAction(data: { currentPassword: string; newPassword: string }) {
   try {
     const me = await requireUser();
-    if (data.newPassword.length < 6) return { error: "Kata sandi baru minimal 6 karakter." };
+    if (data.newPassword.length < MIN_PASSWORD_LEN) return { error: `Kata sandi baru minimal ${MIN_PASSWORD_LEN} karakter.` };
     const user = await prisma.user.findUnique({ where: { id: me.id } });
-    if (!user || !bcrypt.compareSync(data.currentPassword, user.passwordHash)) return { error: "Kata sandi saat ini salah." };
-    await prisma.user.update({ where: { id: me.id }, data: { passwordHash: bcrypt.hashSync(data.newPassword, 10) } });
+    if (!user || !(await bcrypt.compare(data.currentPassword, user.passwordHash))) return { error: "Kata sandi saat ini salah." };
+    const newHash = await bcrypt.hash(data.newPassword, 10);
+    await prisma.user.update({ where: { id: me.id }, data: { passwordHash: newHash } });
+    // Re-issue session cookie for current device; all other web sessions & 30d mobile tokens are immediately revoked
+    await createSession(me.id, newHash);
     return { ok: true as const };
   } catch {
     return { error: "Gagal mengubah kata sandi." };

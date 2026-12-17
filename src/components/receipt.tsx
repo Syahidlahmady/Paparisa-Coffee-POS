@@ -12,7 +12,9 @@ export type Receipt = {
   offline?: boolean;
 };
 
-export function ReceiptView({ r, settings }: { r: Receipt; settings: StoreSettings }) {
+export type ReceiptSettings = Pick<StoreSettings, "storeName" | "address" | "phone" | "receiptFooter">;
+
+export function ReceiptView({ r, settings }: { r: Receipt; settings: ReceiptSettings }) {
   const Row = ({ l, v, bold }: { l: string; v: string; bold?: boolean }) => (
     <div className={`flex justify-between ${bold ? "font-extrabold text-[15px] text-black" : ""}`}><span>{l}</span><span>{v}</span></div>
   );

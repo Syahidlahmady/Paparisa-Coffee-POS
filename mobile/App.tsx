@@ -61,7 +61,7 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
 
   // Login form
-  const [serverUrl, setServerUrl] = useState("http://192.168.1.54:3000");
+  const [serverUrl, setServerUrl] = useState("https://");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);

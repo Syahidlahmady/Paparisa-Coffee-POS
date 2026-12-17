@@ -26,12 +26,14 @@ export async function refreshShiftOverviewAction(): Promise<
   }
 }
 
+const SHIFT_ROLES = ["ADMIN", "MANAGER", "CASHIER"];
+
 export async function openShiftAction(input: {
   shiftId: ShiftId;
   openingCash: number;
 }): Promise<{ ok: true; data: TodayShiftsOverview } | { ok: false; error: string }> {
   try {
-    const user = await requireUser();
+    const user = await requireUser(SHIFT_ROLES);
     if (input.shiftId !== 1 && input.shiftId !== 2) {
       return { ok: false, error: "Shift tidak valid." };
     }
@@ -43,6 +45,9 @@ export async function openShiftAction(input: {
     const existing = parseShiftSession(existingRow?.value);
     if (existing?.status === "CLOSED") {
       return { ok: false, error: `Shift ${input.shiftId} hari ini sudah ditutup.` };
+    }
+    if (existing?.status === "OPEN") {
+      return { ok: false, error: `Shift ${input.shiftId} hari ini sudah dibuka (modal awal tidak dapat diubah).` };
     }
 
     const record: ShiftSessionRecord = {
@@ -77,7 +82,7 @@ export async function closeShiftAction(input: {
   openingCashFallback?: number;
 }): Promise<{ ok: true; data: TodayShiftsOverview } | { ok: false; error: string }> {
   try {
-    const user = await requireUser();
+    const user = await requireUser(SHIFT_ROLES);
     if (input.shiftId !== 1 && input.shiftId !== 2) {
       return { ok: false, error: "Shift tidak valid." };
     }
@@ -108,6 +113,9 @@ export async function closeShiftAction(input: {
     ]);
 
     const existing = parseShiftSession(existingRow?.value);
+    if (existing?.status === "CLOSED") {
+      return { ok: false, error: `Shift ${input.shiftId} hari ini sudah ditutup dan tidak dapat ditimpa ulang.` };
+    }
     const openingCash = existing?.openingCash ?? Math.max(0, Math.round(Number(input.openingCashFallback) || 0));
     const metrics = summarizeShift(orders, expAgg._sum.amount ?? 0, openingCash);
     const expectedCash = metrics.expectedCash;

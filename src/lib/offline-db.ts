@@ -172,3 +172,35 @@ export async function updateOutboxError(code: string, error: string): Promise<vo
     db.close();
   }
 }
+
+/**
+ * Clear cached authenticated data (IndexedDB snapshot & Service Worker caches) on logout
+ * to prevent data leakage on shared POS devices.
+ */
+export async function clearClientAuthCaches(): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const db = await openDb();
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_SNAPSHOT, "readwrite");
+        await txPromise(tx.objectStore(STORE_SNAPSHOT).clear());
+      } finally {
+        db.close();
+      }
+    }
+  } catch {
+    // ignore storage errors on logout
+  }
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: "CLEAR_CACHE" });
+    }
+  } catch {
+    // ignore SW cleanup errors on logout
+  }
+}

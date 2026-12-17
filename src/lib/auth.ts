@@ -2,16 +2,25 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import crypto from "crypto";
 import { prisma } from "./prisma";
+import { getSessionSecret } from "./session-secret";
 
 const COOKIE = "ppr_session";
-const SECRET = process.env.SESSION_SECRET || "dev-secret";
 const MAX_AGE = 60 * 60 * 12; // 12h shift
 
-const sign = (v: string) => crypto.createHmac("sha256", SECRET).update(v).digest("base64url");
+const sign = (v: string) => crypto.createHmac("sha256", getSessionSecret()).update(v).digest("base64url");
+export const passwordTag = (passwordHash: string) =>
+  crypto.createHmac("sha256", getSessionSecret()).update(`pw:${passwordHash}`).digest("base64url").slice(0, 12);
 
-export async function createSession(userId: string) {
+export async function createSession(userId: string, passwordHash?: string) {
+  let hash = passwordHash;
+  if (!hash) {
+    const u = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+    if (!u) throw new Error("Pengguna tidak ditemukan.");
+    hash = u.passwordHash;
+  }
   const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-  const payload = `${userId}.${exp}`;
+  const tag = passwordTag(hash);
+  const payload = `${userId}.${exp}.${tag}`;
   (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true, sameSite: "lax", path: "/", maxAge: MAX_AGE, secure: process.env.NODE_ENV === "production",
   });
@@ -24,14 +33,21 @@ export async function destroySession() {
 export async function getSessionUser() {
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
-  const [id, exp, sig] = raw.split(".");
-  if (!id || !exp || !sig) return null;
-  const expected = sign(`${id}.${exp}`);
+  const parts = raw.split(".");
+  if (parts.length !== 4) return null;
+  const [id, exp, tag, sig] = parts;
+  if (!id || !exp || !tag || !sig) return null;
+  const expected = sign(`${id}.${exp}.${tag}`);
   if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-  if (Number(exp) * 1000 < Date.now()) return null;
-  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, role: true, active: true } });
+  if (!Number.isFinite(Number(exp)) || Number(exp) * 1000 < Date.now()) return null;
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true, active: true, passwordHash: true },
+  });
   if (!user || !user.active) return null;
-  return user;
+  const expectedTag = passwordTag(user.passwordHash);
+  if (tag.length !== expectedTag.length || !crypto.timingSafeEqual(Buffer.from(tag), Buffer.from(expectedTag))) return null;
+  return { id: user.id, name: user.name, email: user.email, role: user.role, active: user.active };
 }
 
 export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;

@@ -12,11 +12,27 @@ import { computeTotals, DEFAULT_OPTS, DRINK_OPTIONS, optionLabel, optionSurcharg
 import type { StoreSettings } from "@/lib/auth";
 import { placeCustomerOrderAction } from "./actions";
 
+export type PublicMenuSettings = Pick<
+  StoreSettings,
+  | "storeName"
+  | "address"
+  | "phone"
+  | "taxRate"
+  | "serviceRate"
+  | "defaultDiscountRate"
+  | "receiptFooter"
+  | "payCash"
+  | "payQris"
+  | "payTransfer"
+  | "qrisMerchantName"
+  | "qrisImage"
+>;
+
 type Category = { id: string; name: string; slug: string; icon: string };
 type Product = { id: string; name: string; description: string | null; price: number; largePrice: number | null; image: string | null; categoryId: string; stock: number; trackStock: boolean; isAvailable: boolean; hasOptions: boolean };
 type CartItem = { key: string; productId: string; name: string; image: string | null; unitPrice: number; qty: number; options: DrinkOpts | null; note: string };
 
-export function MenuClient({ categories, products, settings }: { categories: Category[]; products: Product[]; settings: StoreSettings }) {
+export function MenuClient({ categories, products, settings }: { categories: Category[]; products: Product[]; settings: PublicMenuSettings }) {
   const toast = useToast();
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
@@ -74,7 +90,7 @@ export function MenuClient({ categories, products, settings }: { categories: Cat
       if (!res.ok) toast("error", "Pesanan gagal", res.error);
       else {
         setReceipt(res.receipt); setCart([]); setCartOpen(false); setQrisStep(false); setOrderNote("");
-        toast("success", paymentMethod === "QRIS" ? "Pembayaran QRIS berhasil!" : "Pesanan diterima!", `Kode: ${res.receipt.code} · ${rupiah(res.receipt.total)}`);
+        toast("success", "Pesanan diterima (Menunggu konfirmasi kasir)", `Kode: ${res.receipt.code} · ${rupiah(res.receipt.total)}`);
       }
     });
   };

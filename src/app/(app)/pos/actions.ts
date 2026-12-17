@@ -20,6 +20,12 @@ export async function checkoutAction(input: CheckoutInput): Promise<{ ok: true; 
     if (!PAYMENT_METHODS.includes(input.paymentMethod)) return { ok: false, error: "Metode pembayaran tidak valid." };
 
     const settings = await getSettings();
+    const paymentEnabled =
+      (input.paymentMethod === "CASH" && settings.payCash) ||
+      (input.paymentMethod === "QRIS" && settings.payQris) ||
+      (input.paymentMethod === "DEBIT" && settings.payDebit) ||
+      (input.paymentMethod === "TRANSFER" && settings.payTransfer);
+    if (!paymentEnabled) return { ok: false, error: "Metode pembayaran yang dipilih sedang tidak aktif." };
     const ids = [...new Set(input.items.map((i) => i.productId))];
     const products = await prisma.product.findMany({ where: { id: { in: ids } } });
 

@@ -4,6 +4,9 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { ALL } from "@/lib/nav";
+
+const MIN_PASSWORD_LEN = 10;
 
 export async function saveEmployeeAction(data: { id?: string; name: string; email: string; phone: string; role: string; password: string; active: boolean }) {
   try {
@@ -11,19 +14,20 @@ export async function saveEmployeeAction(data: { id?: string; name: string; emai
     const name = data.name.trim();
     const email = data.email.trim().toLowerCase();
     if (!name || !email) return { error: "Nama dan email wajib diisi." };
+    if (!ALL.includes(data.role)) return { error: "Role karyawan tidak valid." };
     if (data.id === me.id && !data.active) return { error: "Anda tidak dapat menonaktifkan akun sendiri." };
 
     if (data.id) {
       const update: Record<string, unknown> = { name, email, phone: data.phone.trim() || null, role: data.role, active: data.active };
       if (data.password) {
-        if (data.password.length < 6) return { error: "Kata sandi minimal 6 karakter." };
-        update.passwordHash = bcrypt.hashSync(data.password, 10);
+        if (data.password.length < MIN_PASSWORD_LEN) return { error: `Kata sandi minimal ${MIN_PASSWORD_LEN} karakter.` };
+        update.passwordHash = await bcrypt.hash(data.password, 10);
       }
       await prisma.user.update({ where: { id: data.id }, data: update });
     } else {
-      if (!data.password || data.password.length < 6) return { error: "Kata sandi minimal 6 karakter." };
+      if (!data.password || data.password.length < MIN_PASSWORD_LEN) return { error: `Kata sandi minimal ${MIN_PASSWORD_LEN} karakter.` };
       await prisma.user.create({
-        data: { name, email, phone: data.phone.trim() || null, role: data.role, active: data.active, passwordHash: bcrypt.hashSync(data.password, 10) },
+        data: { name, email, phone: data.phone.trim() || null, role: data.role, active: data.active, passwordHash: await bcrypt.hash(data.password, 10) },
       });
     }
     revalidatePath("/", "layout");

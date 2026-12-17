@@ -10,6 +10,7 @@ import { NAV } from "@/lib/nav";
 import { Logo } from "@/components/logo";
 import { cn, fmtTime, ROLE_LABEL, rupiah, TZ } from "@/lib/format";
 import { logoutAction } from "@/app/actions/auth";
+import { clearClientAuthCaches } from "@/lib/offline-db";
 import { globalSearch } from "@/app/actions/search";
 import { useToast } from "@/components/ui";
 import { useSync } from "@/components/sync-provider";
@@ -105,6 +106,7 @@ function LogoutButton({
   const handleLogout = () => {
     start(async () => {
       try {
+        await clearClientAuthCaches();
         await logoutAction();
       } catch {
         toast("error", "Gagal keluar", "Koneksi ke server terputus. Muat ulang halaman lalu coba lagi.");

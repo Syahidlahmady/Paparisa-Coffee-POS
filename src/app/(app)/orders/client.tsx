@@ -2,14 +2,14 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeftRight, Ban, CloudOff, Eye, Minus, Plus, Printer, ReceiptText, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Ban, CheckCircle2, CloudOff, Eye, Minus, Plus, Printer, ReceiptText, RefreshCw, Search, Trash2 } from "lucide-react";
 import { EmptyState, Modal, PageHeader, Spinner, useToast } from "@/components/ui";
 import { ReceiptView, type Receipt } from "@/components/receipt";
 import { cn, fmtDateTime, PAYMENT_LABEL, rupiah } from "@/lib/format";
 import { computeTotals } from "@/lib/pos";
 import type { StoreSettings } from "@/lib/auth";
 import { useSync } from "@/components/sync-provider";
-import { editOrderAction, voidOrderAction } from "./actions";
+import { confirmOrderPaymentAction, editOrderAction, voidOrderAction } from "./actions";
 
 type OrderItemRow = Receipt["items"][number] & { productId: string };
 type OrderRow = Omit<Receipt, "items"> & { id: string; status: string; items: OrderItemRow[] };
@@ -104,6 +104,18 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
     });
   };
 
+  const onConfirmPayment = (o: OrderRow) => {
+    start(async () => {
+      const res = await confirmOrderPaymentAction(o.id);
+      if ("error" in res && res.error) toast("error", "Gagal mengonfirmasi", res.error);
+      else {
+        toast("success", `Order ${o.code} dikonfirmasi lunas`, "Stok produk telah disesuaikan.");
+        setSelected(null);
+        router.refresh();
+      }
+    });
+  };
+
   const onVoid = (e: React.FormEvent) => {
     e.preventDefault();
     if (!voiding) return;
@@ -169,6 +181,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="input sm:w-40">
             <option value="ALL">Semua Status</option>
             <option value="PAID">Lunas</option>
+            <option value="PENDING">Menunggu Bayar</option>
             <option value="VOID">Dibatalkan</option>
           </select>
         </div>
@@ -184,7 +197,7 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-forest-900 truncate">{o.code}</p>
-                      <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : "bg-red-50 text-red-600")}>{o.status === "PAID" ? "Lunas" : "Dibatalkan"}</span>
+                      <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : o.status === "PENDING" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600")}>{o.status === "PAID" ? "Lunas" : o.status === "PENDING" ? "Menunggu Bayar" : "Dibatalkan"}</span>
                     </div>
                     <p className="text-xs text-stone-500 mt-0.5 truncate">
                       {fmtDateTime(o.createdAt)} · {o.cashier}{o.customer ? ` · ${o.customer}` : ""}
@@ -225,8 +238,8 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
                       </td>
                       <td className="td"><span className="chip bg-teal-50 text-teal-700">{PAYMENT_LABEL[o.paymentMethod]}</span></td>
                       <td className="td">
-                        <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : "bg-red-50 text-red-600")}>
-                          {o.status === "PAID" ? "Lunas" : "Dibatalkan"}
+                        <span className={cn("chip", o.status === "PAID" ? "bg-forest-50 text-forest-700" : o.status === "PENDING" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600")}>
+                          {o.status === "PAID" ? "Lunas" : o.status === "PENDING" ? "Menunggu Bayar" : "Dibatalkan"}
                         </span>
                       </td>
                       <td className="td text-right font-bold text-forest-900 whitespace-nowrap">{rupiah(o.total)}</td>
@@ -261,10 +274,15 @@ export function OrdersClient({ orders, products, settings, canVoid, initialQuery
             <ReceiptView r={selected} settings={settings} />
             <div className="flex flex-wrap gap-2 mt-5">
               <button onClick={() => window.print()} className="btn-primary flex-1"><Printer className="size-4" />Cetak Struk</button>
-              {selected.status === "PAID" && (
-                <button onClick={() => openEdit(selected)} className="btn-teal"><ArrowLeftRight className="size-4" />Ganti Menu</button>
+              {selected.status === "PENDING" && (
+                <button onClick={() => onConfirmPayment(selected)} disabled={pending} className="btn-teal">
+                  <CheckCircle2 className="size-4" />Konfirmasi Bayar
+                </button>
               )}
               {canVoid && selected.status === "PAID" && (
+                <button onClick={() => openEdit(selected)} className="btn-teal"><ArrowLeftRight className="size-4" />Ganti Menu</button>
+              )}
+              {canVoid && (selected.status === "PAID" || selected.status === "PENDING") && (
                 <button onClick={() => { setVoiding(selected); setVoidReason(VOID_REASONS[0]); }} className="btn-outline text-red-600 border-red-200 hover:bg-red-50"><Ban className="size-4" />Batalkan</button>
               )}
             </div>
